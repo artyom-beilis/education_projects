@@ -9,7 +9,7 @@ function love.load()
   love.window.setMode(W,H)
 end
 
-function love.update()
+function love.update(dt)
     if love.keyboard.isDown('left') and pos > pad_width then
         pos = pos - 10
     end

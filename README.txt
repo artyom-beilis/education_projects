@@ -7,9 +7,6 @@ Simple implementation of a game:
 Implementations:
 
 - ZX Spectrum Basic
-- Processing:
-    - Java like code
-    - Python
-    - JavaScript
-- Love/Lua
+- Love2d/Lua
 - pgame-zero/Python
+- Processing/Java-Like
