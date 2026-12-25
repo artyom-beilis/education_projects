@@ -9,7 +9,7 @@ love.window.setTitle("Rotation")
   main_font = love.graphics.newFont('assets/fonts/DejaVuSans.ttf',20)
    love.graphics.setFont(main_font)
 state = 0
-vis_accel = true
+vis_accel = false
 
 position = 0
 p_ref = 0
@@ -18,9 +18,18 @@ delay_show = 0.3
 angular_velocity = math.pi / 4
 radius = 200
 
+buttons = {
+    { key = 'up', label = 'ω+'},
+    { key = 'down', label = 'ω-'},
+    { key = 'right', label = 'R+'},
+    { key = 'left', label = 'R-'},
+    { key = 'space', label = 'Vis'},
+    { key = 'm', label = 'A/V'}
+}
+
 end
     
-function love.keypressed(key, scancode, isrepeat)
+function on_key(key, scancode, isrepeat)
   local av_delta = math.pi / 32
     if key == 'space' then
       if state == 0 then
@@ -50,6 +59,10 @@ function love.keypressed(key, scancode, isrepeat)
         
     end
   end
+    
+function love.keypressed(key, scancode, isrepeat)
+  on_key(key)
+end    
     
     
 function love.update(dt)
@@ -140,6 +153,43 @@ end
   return vx, vy
 end
 
+function draw_buttons()
+  local margin_y = 5
+  local margin_x = 10
+  local button_width = 0
+  local button_height= main_font:getHeight() * 2
+  for i = 1,#buttons do
+    local text_w = main_font:getWidth(buttons[i].label)
+    button_width = math.max(text_w,button_width)
+  end
+  button_width = button_width + margin_x
+  button_height = button_height + margin_y
+    local width, height = love.graphics.getDimensions()
+    for i=1,#buttons do
+      local x0 = width - button_width - margin_x
+      local y0 = (i-1)*button_height - margin_y
+      buttons[i].x0 = x0
+      buttons[i].y0 = y0
+      buttons[i].x1 = x0 + button_width
+      buttons[i].y1 = y0 + button_height
+      love.graphics.rectangle('line',x0,y0,button_width,button_height)
+      text_at(x0 + button_width / 2, y0 + button_height / 2,buttons[i].label)
+    end
+  end
+
+
+function love.mousepressed(x, y, but_id)
+  if but_id ~= 1 then
+    return
+  end
+  for i=1,#buttons do
+    local button = buttons[i]
+    if button.x0 <= x and x <= button.x1 and button.y0 <= y and y <= button.y1 then
+      on_key(button.key)
+      end
+  end
+  end
+
 
   function love.draw()
   local width, height = love.graphics.getDimensions()
@@ -198,5 +248,5 @@ end
     love.graphics.circle('line',cx, cy,5)
   love.graphics.setColor(0,1,0)
 
-  
+draw_buttons()  
 end
