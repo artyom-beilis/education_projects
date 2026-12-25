@@ -9,7 +9,12 @@ ddir=deploy/$name
 rm -fr $ddir
 mkdir $ddir || exit 1
 cd $name || exit 1
-zip ../pack.zip main.lua || exit 1
+if [ -d assets ]
+then
+    zip ../pack.zip -r main.lua assets  || exit 1
+else
+    zip ../pack.zip main.lua || exit 1
+fi
 cd .. 
 cp $name/readme.md $ddir
 cat  $win_pack/love.exe pack.zip  >$ddir/$name.exe
