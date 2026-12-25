@@ -1,16 +1,4 @@
-function draw_car(x,y)
-  love.graphics.line(x,y,
-                     x+50,y,
-                     x+50,y-8,
-                     x+30,y-10,
-                     x+25,y-20,
-                     x,y-20,
-                     x,y)
-  love.graphics.circle("line",x+10,y+5,5)
-  love.graphics.circle("line",x+40,y+5,5)
-end
-
-
+io.stdout:setvbuf("no")
 function elastic_collition(m1,m2,v1,v2)
   return (m1 - m2) * v1 /(m1+m2) + 2 * m2 * v2 / (m1+m2)
 end
@@ -65,9 +53,19 @@ function wrap_range(pos,vel)
   return pos, vel
 end
 
+
+
 function love.load()
   love.window.setMode(850,850)
   love.window.setTitle('Brownian Motion')
+  current_time = 0
+  last_rec_time = 0
+  queue = {
+    xs  = {},
+    ys  = {},
+    limit =100,
+    tail = 0,
+}    
   
   M_b = 1000
   M_p = 1
@@ -97,6 +95,14 @@ pvy[i]=(math.random() * 2 - 1) * speed
 end
 end
     
+    
+function add_to_queue(x,y)
+  local pos = queue.tail % queue.limit
+  queue.tail = queue.tail + 1
+  queue.xs[pos + 1 ] = x
+  queue.ys[pos + 1 ] = y
+  end
+    
 function love.update(dt)
   for i = 1,particles do
     px[i],pvx[i] = wrap_range(px[i] +pvx[i]*dt, pvx[i])
@@ -111,7 +117,27 @@ function love.update(dt)
     end
     collision(i)
   end
+  local rec_delay = 5.0 / queue.limit
+  current_time = current_time + dt
+  if current_time - last_rec_time > rec_delay then
+    add_to_queue(bx,by)
+    last_rec_time = current_time
+end    
+end
+
+function draw_path(cx,cy,scale)
   
+  if queue.tail <= 1 then
+    return
+  end
+  local end_pos = queue.tail - 2
+  local start_pos =  math.max(0,end_pos - queue.limit + 2)
+  for i=start_pos, end_pos do
+    local p0 = i % queue.limit  + 1
+    local p1 = (i + 1) % queue.limit  + 1
+    love.graphics.line(queue.xs[p0]*scale+cx,queue.ys[p0]*scale+cy,queue.xs[p1]*scale+cx,queue.ys[p1]*scale+cy)
+    
+end    
 end
 
   function love.draw()
@@ -124,9 +150,12 @@ end
   love.graphics.circle('fill',bx * scale + cx, by * scale + cy,R * scale)
   love.graphics.setColor(1,1,1)
 love.graphics.rectangle('line',0*scale + cx,0 * scale + cy, field * scale, field * scale)
-  
+  love.graphics.setColor(0,0,1)
+    
   for i=1,particles do
     
     love.graphics.circle('line',cx + px[i]*scale,py[i]*scale + cy,3)
   end
+    love.graphics.setColor(0,1,1)
+    draw_path(cx,cy,scale)
 end
