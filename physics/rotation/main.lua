@@ -16,7 +16,7 @@ p_ref = 0
 cur_time  = 0
 delay_show = 0.3
 angular_velocity = math.pi / 4
-radius = 150
+radius = 200
 
 end
     
@@ -153,9 +153,10 @@ end
   local numbers = string.format('ω=%.2f π/s\nR=%0.0f px\nV=%.0f px/s\nA=%0.0f px/s^2 ',angular_velocity / math.pi, radius, radius * angular_velocity, (radius * angular_velocity*angular_velocity))
   if state > 0 then
     if vis_accel then
-    else
-      numbers = numbers .. '\nα = ω Δt\nΔp ≈ R α = R ω Δt'
-      numbers = numbers.. '\nV = Δp / Δt = ( R ω Δt) / Δt =  R ω'
+      numbers = numbers .. '\n\nα = ω Δt\nV=R ω\nΔV ≈ V⋅α = (Rω)⋅(ωΔt) = R ω²Δt\n=A = ΔV / Δt = R ω²'
+    else -- vis velocity
+      numbers = numbers .. '\n\nα = ω Δt\nΔp ≈ R α = R ω Δt'
+      numbers = numbers.. '\nV = Δp / Δt = ( R ω Δt) / Δt =  R ω\nV=R ω'
  end     
   end
   love.graphics.print(numbers,50,50)
@@ -171,10 +172,19 @@ end
   local x,y  = xy_from_pos(position)
      if state >= 2 then
     if vis_accel then
+      
       love.graphics.setColor(1,0,1)
         draw_vector(cx + x,cy + y,ref_vx,ref_vy)
           love.graphics.setColor(0,0,1)
         draw_vector(cx + x + ref_vx,cy + y + ref_vy,cur_vx - ref_vx,cur_vy - ref_vy)
+        
+        write_angle(cx + x + ref_vx,
+                    cy + y + ref_vy,
+                    cx + x + cur_vx,
+                    cy + y + cur_vy,
+                    cx + x, cy + y,'ΔV' )
+        
+        
       else
         local ref_x, ref_y = xy_from_pos(p_ref)
                           love.graphics.setColor(0.7,0.7,1)
