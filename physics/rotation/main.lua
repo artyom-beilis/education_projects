@@ -30,6 +30,9 @@ buttons = {
 end
     
 function on_key(key, scancode, isrepeat)
+if( key == 'm' or key == 'M') then
+        vis_accel = not vis_accel
+      end  
   local av_delta = math.pi / 32
     if key == 'space' then
       if state == 0 then
@@ -41,20 +44,18 @@ function on_key(key, scancode, isrepeat)
       end
     end
     if state == 0 then
-      if key == 'up' then
+      local av_limit = math.pi / 2
+      if key == 'up' and angular_velocity < av_limit then
         angular_velocity = angular_velocity +  av_delta
     end
-      if key == 'down' then
+      if key == 'down' and  angular_velocity >  - av_limit then
           angular_velocity = angular_velocity - av_delta
         end
-      if key == '=' or key == 'right' then
+      if (key == '=' or key == 'right') and radius < 300 then
         radius = radius + 10
       end
       if (key == '-' or key == 'left')  and radius > 50  then
         radius = radius - 10
-      end
-      if( key == 'm' or key == 'M') then
-        vis_accel = not vis_accel
       end
         
     end
@@ -128,7 +129,7 @@ function xy_from_pos(ang_pos)
   return x,y
   end
 
-function show_object(ang_pos)
+function show_object(ang_pos,show_accel)
   local width, height = love.graphics.getDimensions()
   local cx = width * 0.5
   local cy = height * 0.5
@@ -142,7 +143,7 @@ function show_object(ang_pos)
   love.graphics.setColor(0,1,0)
   if vis_accel then
     draw_vector(cx + x, cy + y, vx, vy)
-    if state == 0 then
+    if show_accel then
     love.graphics.setColor(1,0,0)
       draw_vector(cx+x ,cy+y,ax,ay)
 end      
@@ -191,6 +192,15 @@ function love.mousepressed(x, y, but_id)
   end
 
 
+function show_calc(msg)
+  local margin = 10
+  local text_w, wrappedLines = main_font:getWrap(msg, 500)
+  local text_H = main_font:getHeight() * #wrappedLines
+  local width, height = love.graphics.getDimensions()
+  love.graphics.print(msg,width -margin - text_w,height - text_H - margin)
+
+end  
+
   function love.draw()
   local width, height = love.graphics.getDimensions()
   local cx = width * 0.5
@@ -200,16 +210,26 @@ function love.mousepressed(x, y, but_id)
   love.graphics.circle('line',cx,cy,radius)
   
   love.graphics.setColor(1,1,1)
-  local numbers = string.format('ω=%.2f π/s\nR=%0.0f px\nV=%.0f px/s\nA=%0.0f px/s^2 ',angular_velocity / math.pi, radius, radius * angular_velocity, (radius * angular_velocity*angular_velocity))
+  local numbers = string.format('ω=%.2f π/s\nR=%0.0f mm\nV=%.0f mm/s\nA=%0.0f mm/s² ',angular_velocity / math.pi, radius, radius * angular_velocity, (radius * angular_velocity*angular_velocity))
+  
+love.graphics.print(numbers,50, 50)
+  
+  local numbers_plus = ''
+  
   if state > 0 then
     if vis_accel then
-      numbers = numbers .. '\n\nα = ω Δt\nV=R ω\nΔV ≈ V⋅α = (Rω)⋅(ωΔt) = R ω²Δt\n=A = ΔV / Δt = R ω²'
+      numbers_plus = numbers_plus .. 'α = ω Δt\nV=R ω\nΔV ≈ V⋅α = (Rω)⋅(ωΔt) = R ω²Δt\n=A = ΔV / Δt = R ω²'
     else -- vis velocity
-      numbers = numbers .. '\n\nα = ω Δt\nΔp ≈ R α = R ω Δt'
-      numbers = numbers.. '\nV = Δp / Δt = ( R ω Δt) / Δt =  R ω\nV=R ω'
+      numbers_plus = numbers_plus .. 'α = ω Δt\nΔp ≈ R α = R ω Δt'
+      numbers_plus = numbers_plus.. '\nV = Δp / Δt = ( R ω Δt) / Δt =  R ω\nV=R ω'
  end     
+
+if numbers_plus ~= ''then
+  numbers_plus = 'Δt is small!\n' .. numbers_plus
+  show_calc(numbers_plus)
   end
-  love.graphics.print(numbers,50,50)
+end  
+  
   local ref_vx = 0
   local cur_vx = 0
   local ref_vy = 0
@@ -218,7 +238,7 @@ function love.mousepressed(x, y, but_id)
     ref_vx, ref_vy =  show_object(p_ref)
 end
 
-  cur_vx, cur_vy  =show_object(position)
+  cur_vx, cur_vy  =show_object(position,true)
   local x,y  = xy_from_pos(position)
      if state >= 2 then
     if vis_accel then
