@@ -4,7 +4,9 @@ io.stdout:setvbuf("no")
 
 
 function love.load()
-love.window.setMode(900,900)
+local DW, DH = love.window.getDesktopDimensions(1) 
+area_size = math.floor(math.min(DW,DH)*0.8)
+love.window.setMode(area_size,area_size)
 love.window.setTitle("Rotation")
   main_font = love.graphics.newFont('assets/fonts/DejaVuSans.ttf',20)
    love.graphics.setFont(main_font)
@@ -16,7 +18,8 @@ p_ref = 0
 cur_time  = 0
 delay_show = 0.3
 angular_velocity = math.pi / 4
-radius = 200
+radius_limit = area_size * 0.4
+radius = math.floor(radius_limit * 0.7  / 10) * 10
 
 buttons = {
     { key = 'up', label = 'ω+'},
@@ -51,7 +54,7 @@ if( key == 'm' or key == 'M') then
       if key == 'down' and  angular_velocity >  - av_limit then
           angular_velocity = angular_velocity - av_delta
         end
-      if (key == '=' or key == 'right') and radius < 300 then
+      if (key == '=' or key == 'right') and radius < radius_limit then
         radius = radius + 10
       end
       if (key == '-' or key == 'left')  and radius > 50  then
