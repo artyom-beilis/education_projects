@@ -182,6 +182,29 @@ function draw_buttons()
   end
 
 
+function draw_scale()
+  local start_x = 50
+  local start_y = 10
+  local tick = 5
+  local full_range = 100
+  for i=0,full_range,100 do
+  local tx = start_x + i
+  local ty = start_y
+  love.graphics.line(tx,  start_y,tx , start_y + tick)
+  local msg= string.format('%d',i)
+  if i > 0 then
+    msg = msg .. 'mm'
+end    
+  local text_w = main_font:getWidth(msg)
+    love.graphics.print(msg,tx - text_w / 2,ty + tick)
+  
+end
+love.graphics.line(start_x,start_y,start_x + full_range, start_y)
+  
+  end
+
+
+
 function love.mousepressed(x, y, but_id)
   if but_id ~= 1 then
     return
@@ -204,12 +227,14 @@ function show_calc(msg)
 
 end  
 
+
   function love.draw()
   local width, height = love.graphics.getDimensions()
   local cx = width * 0.5
   local cy = height * 0.5
   love.graphics.setLineWidth(2)
   love.graphics.setColor(0,1,1)
+  draw_scale()
   love.graphics.circle('line',cx,cy,radius)
   
   love.graphics.setColor(1,1,1)
