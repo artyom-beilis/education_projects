@@ -10,6 +10,37 @@ return dx*dx + dy*dy < R
 end
 
 
+function on_key(key, scancode, isrepeat)
+  
+  if key == 'up' and particles < particles_max then
+      local newp = particles + particles_min
+        for i=particles + 1, newp do
+        create_particle(i)
+      end
+      particles = newp
+  elseif key == 'down' and  particles > particles_min then
+    particles = particles - particles_min
+  end
+  
+  local prev_speed = speed
+
+if key == 'right'and speed < speed_max then
+speed = speed + speed_min
+elseif key == 'left' and speed >  speed_min then
+    speed = speed - speed_min
+end    
+if prev_speed ~= speed then
+  local speed_scale = speed /  prev_speed
+    for i=1,particles do
+      pvx[i] = pvx[i] * speed_scale
+      pvy[i] = pvy[i] * speed_scale
+    end
+  end
+end
+function love.keypressed(key, scancode, isrepeat)
+  on_key(key)
+end    
+
 
 function collision(i)
   local nx =bx - px[i]
@@ -55,8 +86,27 @@ end
 
 
 
+function create_particle(i)
+  local x,y
+  repeat
+    x=math.random() *  field
+    y=math.random() *  field
+until not collides(x,y)
+px[i] = x
+py[i]=y
+pvx[i]=love.math.randomNormal(speed,0)
+pvy[i]=love.math.randomNormal(speed,0)  
+end
+
 function love.load()
-  love.window.setMode(850,850)
+local DW, DH = love.window.getDesktopDimensions(1) 
+area_size = math.floor(math.min(DW,DH)*0.8)
+love.window.setMode(area_size,area_size)
+main_font = love.graphics.newFont('assets/fonts/DejaVuSans.ttf',20)
+   love.graphics.setFont(main_font)
+
+
+
   love.window.setTitle('Brownian Motion')
   current_time = 0
   last_rec_time = 0
@@ -69,8 +119,12 @@ function love.load()
   
   M_b = 1000
   M_p = 1
-  particles = 1000
-  speed = 100
+  particles = 100
+  particles_max = 500
+  particles_min = 50
+  speed = 50
+  speed_min = 10
+  speed_max = 100
 field = 1000
 R = field * 0.05
 bx = field / 2.0
@@ -83,16 +137,14 @@ bvy = 0
   pvy = {}
 
   for i =1,particles do
-  local x,y
-  repeat
-    x=math.random() *  field
-    y=math.random() *  field
-until not collides(x,y)
-px[i] = x
-py[i]=y
-pvx[i]=(math.random() * 2 - 1) * speed
-pvy[i]=(math.random() * 2 - 1) * speed
+create_particle(i)
 end
+buttons = {
+    { key = 'up', label = 'N+'},
+    { key = 'down', label = 'N-'},
+    { key = 'right', label = 'T+'},
+    { key = 'left', label = 'T-'}
+  }
 end
     
     
@@ -140,6 +192,54 @@ function draw_path(cx,cy,scale)
 end    
 end
 
+function text_at(x,y,msg)
+  local text_h = main_font:getHeight()
+  local text_w = main_font:getWidth(msg)
+  love.graphics.print(msg,x - text_w / 2,y - text_h / 2)
+
+end
+
+
+function love.mousepressed(x, y, but_id)
+  if but_id ~= 1 then
+    return
+  end
+  for i=1,#buttons do
+    local button = buttons[i]
+    if button.x0 <= x and x <= button.x1 and button.y0 <= y and y <= button.y1 then
+      on_key(button.key)
+      end
+  end
+  end
+
+
+
+function draw_buttons()
+  local margin_y = 5
+  local margin_x = 10
+  local button_width = 0
+  local button_height= main_font:getHeight() * 2
+  for i = 1,#buttons do
+    local text_w = main_font:getWidth(buttons[i].label)
+    button_width = math.max(text_w,button_width)
+  end
+  button_width = button_width + margin_x
+  button_height = button_height + margin_y
+    local width, height = love.graphics.getDimensions()
+    for i=1,#buttons do
+      local x0 = width - button_width - margin_x
+      local y0 = (i-1)*button_height - margin_y
+      buttons[i].x0 = x0
+      buttons[i].y0 = y0
+      buttons[i].x1 = x0 + button_width
+      buttons[i].y1 = y0 + button_height
+      love.graphics.rectangle('line',x0,y0,button_width,button_height)
+      text_at(x0 + button_width / 2, y0 + button_height / 2,buttons[i].label)
+    end
+  end
+
+
+
   function love.draw()
   local width, height = love.graphics.getDimensions()
   local size = math.min(width,height)
@@ -158,4 +258,7 @@ love.graphics.rectangle('line',0*scale + cx,0 * scale + cy, field * scale, field
   end
     love.graphics.setColor(0,1,1)
     draw_path(cx,cy,scale)
+    love.graphics.setColor(0,1,0)
+    love.graphics.setColor(0,1,0)
+    draw_buttons()
 end
