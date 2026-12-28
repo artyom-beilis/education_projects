@@ -16,6 +16,7 @@ else
     zip ../pack.zip main.lua || exit 1
 fi
 cd .. 
+cp pack.zip deploy/$name.love || exit 1
 cp $name/readme.md $ddir
 cat  $win_pack/love.exe pack.zip  >$ddir/$name.exe
 cp $win_pack/*.dll $win_pack/*.txt $ddir ||  exit 1
