@@ -101,7 +101,7 @@ end
 function love.load()
 local DW, DH = love.window.getDesktopDimensions(1) 
 area_size = math.floor(math.min(DW,DH)*0.8)
-love.window.setMode(area_size,area_size)
+love.window.setMode(area_size,area_size,{resizable=true})
 main_font = love.graphics.newFont('assets/fonts/DejaVuSans.ttf',20)
    love.graphics.setFont(main_font)
 
